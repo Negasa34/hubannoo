@@ -9,7 +9,17 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import TraitRadarChart from "@/components/TraitRadarChart";
 import { generateResultsPDF } from "@/lib/generate-pdf";
+import { useAuthStore } from "@/stores/auth-store";
+import { UserMenu, AuthButtons } from "@/components/auth/user-menu";
+import { AuthForm } from "@/components/auth/auth-form";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -424,6 +434,21 @@ export default function Home() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [scores, setScores] = useState<TraitScore[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [authDefaultMode, setAuthDefaultMode] = useState<'login' | 'signup'>('login');
+
+  // ─── Auth Store ───
+  const { isAuthenticated, isLoading: authLoading, hydrate } = useAuthStore();
+
+  // Hydrate auth state on mount
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const openAuthDialog = (mode: 'login' | 'signup' = 'login') => {
+    setAuthDefaultMode(mode);
+    setAuthDialogOpen(true);
+  };
 
   const t = translations[lang];
   const qt = quizT[lang];
@@ -555,8 +580,21 @@ export default function Home() {
               </nav>
             )}
 
-            {/* Right side: Language Switcher + Mobile Menu */}
+            {/* Right side: Auth + Language Switcher + Mobile Menu */}
             <div className="flex items-center gap-2">
+              {/* Auth: Show UserMenu when logged in, AuthButtons when logged out */}
+              {!authLoading && (
+                isAuthenticated ? (
+                  <UserMenu />
+                ) : (
+                  <div className="hidden sm:flex">
+                    <AuthButtons
+                      onLoginClick={() => openAuthDialog('login')}
+                      onSignupClick={() => openAuthDialog('signup')}
+                    />
+                  </div>
+                )
+              )}
               {/* Language Switcher */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -1554,6 +1592,26 @@ export default function Home() {
           </div>
         </footer>
       )}
+
+      {/* ═══════ AUTH DIALOG ═══════ */}
+      <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+        <DialogContent className="sm:max-w-md p-0 overflow-hidden">
+          <DialogHeader className="sr-only">
+            <DialogTitle>
+              {authDefaultMode === 'login' ? 'Sign In' : 'Create Account'}
+            </DialogTitle>
+            <DialogDescription>
+              {authDefaultMode === 'login'
+                ? 'Sign in to access your career guidance results'
+                : 'Create an account to save your quiz results'}
+            </DialogDescription>
+          </DialogHeader>
+          <AuthForm
+            defaultMode={authDefaultMode}
+            onSuccess={() => setAuthDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

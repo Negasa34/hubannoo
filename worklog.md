@@ -110,3 +110,30 @@ Stage Summary:
 - Modified: `src/app/page.tsx` (imports, animations, glassmorphism classes, radar chart section, PDF button)
 - Glassmorphism applied to: quiz card, trait scores card, radar chart card, department cards, feature cards
 - Lint: Clean (0 errors)
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Set up JWT-based authentication with bcrypt (Signup, Login, Verify, Logout)
+
+Work Log:
+- Installed packages: bcryptjs@3.0.3, jsonwebtoken@9.0.3, @types/bcryptjs, @types/jsonwebtoken
+- Created `src/lib/jwt.ts` — JWT utility library with bcrypt hashing and JWT signing/verification
+- Created `src/app/api/auth/signup/route.ts` — POST /api/auth/signup with Zod validation, bcrypt, JWT
+- Created `src/app/api/auth/login/route.ts` — POST /api/auth/login with credential verification
+- Created `src/app/api/auth/me/route.ts` — GET verify token + POST logout (clear cookie)
+- Created `src/lib/auth-middleware.ts` — Reusable authenticate() helper for protected routes
+- Created `src/stores/auth-store.ts` — Zustand store with hydrate, login, logout, getAuthHeaders
+- Created `src/components/auth/auth-form.tsx` — Login/Signup tabs with password strength indicator
+- Created `src/components/auth/user-menu.tsx` — UserMenu dropdown + AuthButtons for navbar
+- Integrated auth into page.tsx: conditional UserMenu/AuthButtons, auth dialog, session hydration
+- Added JWT_SECRET and JWT_EXPIRES_IN to .env
+- All endpoints tested: signup, login, verify, duplicate check, weak password, invalid token, wrong password
+- Ran bun run lint — zero errors
+
+Stage Summary:
+- JWT + bcrypt auth system with HTTP-only cookies + localStorage fallback
+- 4 API routes: signup, login, verify (me), logout
+- Zustand auth store with session hydration
+- Full UI: auth form dialog, user menu dropdown, sign in/up buttons
+- Security: bcrypt 12 rounds, secure cookies, generic error messages
