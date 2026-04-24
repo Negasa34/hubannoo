@@ -27,3 +27,28 @@ Stage Summary:
 - Color scheme: Blue (#1A73E8) primary, Orange (#F59E0B) CTA
 - Ethiopic script support via Noto Sans Ethiopic font
 - All shadcn/ui components used (Button, Card, DropdownMenu, Sheet, Badge)
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Create database schema for Career Guidance app (users + departments tables with UTF-8)
+
+Work Log:
+- Read current Prisma schema (SQLite-based with User/Post models)
+- Analyzed user requirements: users table (id, username, email, password_hash, language_preference) and departments table (trilingual names, RIASEC category, descriptions, career_paths array, growth_rate)
+- Rewrote prisma/schema.prisma with 3 models: User, Department, QuizResult
+- Adapted PostgreSQL array type to SQLite JSON string for careerPaths field
+- Confirmed SQLite natively supports full Unicode/UTF-8 including Ethiopic script
+- Added QuizResult model as bonus for storing student assessment history
+- Ran `bun run db:push` — schema synced successfully in 27ms
+- Ran `bun run db:generate` — Prisma Client generated (v6.19.2)
+- Created prisma/seed.ts with 18 Ethiopian departments (3 per RIASEC category)
+- Seeded database and verified UTF-8: Amharic (መድኃኒት), Afaan Oromoo (Haayiluugaa), English all store correctly
+- Ran `bun run lint` — zero errors
+
+Stage Summary:
+- Schema file: prisma/schema.prisma (User, Department, QuizResult models)
+- Seed file: prisma/seed.ts (18 departments across 6 RIASEC categories)
+- Database: db/custom.db (populated with 18 departments)
+- UTF-8 verified: All Ethiopian scripts (Amharic Ethiopic, Afaan Oromoo Latin) store and retrieve without distortion
+- Lint: Clean (0 errors)

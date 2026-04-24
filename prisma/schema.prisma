@@ -1,8 +1,11 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// ═══════════════════════════════════════════════════════════════════
+// Dandeettii-Hubannoo — Database Schema
+// Career Guidance System for Ethiopian Students
+// ═══════════════════════════════════════════════════════════════════
+// UTF-8: SQLite natively supports full Unicode (including Ethiopic
+// script), so Afaan Oromoo and Amharic characters are stored and
+// retrieved without distortion — no extra configuration needed.
+// ═══════════════════════════════════════════════════════════════════
 
 generator client {
   provider = "prisma-client-js"
@@ -13,20 +16,57 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─── USER TABLE ──────────────────────────────────────────────────
+// Stores student account information and language preference.
+// Text columns hold UTF-8 strings including Afaan Oromoo & Amharic.
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  username           String   @unique
+  email              String   @unique
+  passwordHash       String               // bcrypt hashed password
+  languagePreference String   @default("en") // "or" | "en" | "am"
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // ── Relations ──
+  quizResults QuizResult[]
 }
 
-model Post {
+// ─── DEPARTMENT TABLE ────────────────────────────────────────────
+// Ethiopian university departments mapped to RIASEC categories.
+// All name/description columns are UTF-8 for multilingual support.
+// careerPaths is stored as a JSON string array since SQLite has no
+// native array type: '["Doctor","Researcher","Surgeon"]'
+
+model Department {
+  id             String   @id @default(cuid())
+  nameOr         String               // Department name in Afaan Oromoo
+  nameEn         String               // Department name in English
+  nameAm         String               // Department name in Amharic
+  category       String               // RIASEC: "R"|"I"|"A"|"S"|"E"|"C"
+  descriptionOr  String   @default("") // Description in Afaan Oromoo
+  descriptionEn  String   @default("") // Description in English
+  descriptionAm  String   @default("") // Description in Amharic
+  careerPaths    String   @default("[]") // JSON array of career path strings
+  growthRate     String   @default("+0%") // e.g. "+22%"
+  salaryRange    String   @default("")  // e.g. "ETB 15,000 - 45,000/mo"
+  universityCount Int     @default(0)  // Number of universities offering
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// ─── QUIZ RESULT TABLE ──────────────────────────────────────────
+// Stores each student's RIASEC quiz results for history & analytics.
+
+model QuizResult {
   id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  userId    String
+  scores    String   // JSON: {"R":18,"I":22,"A":15,"S":20,"E":12,"C":10}
+  topTrait  String               // e.g. "I"
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // ── Relations ──
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
