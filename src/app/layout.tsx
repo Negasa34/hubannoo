@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -8,10 +8,16 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const notoEthiopic = Noto_Sans_Ethiopic({
+  variable: "--font-ethiopic",
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Dandeettii-Hubannoo | Student Career Guidance",
   description:
-    "Discover your ideal career path with psychometric testing and Ethiopian university department exploration. Your future starts here.",
+    "Discover your ideal career path through psychometric testing and Ethiopian university department exploration. Your future starts here.",
   keywords: [
     "Dandeettii-Hubannoo",
     "career guidance",
@@ -19,13 +25,11 @@ export const metadata: Metadata = {
     "Ethiopian universities",
     "student career",
     "department explorer",
+    "RIASEC",
   ],
   authors: [{ name: "Dandeettii-Hubannoo Team" }],
-  openGraph: {
-    title: "Dandeettii-Hubannoo | Student Career Guidance",
-    description:
-      "Discover your ideal career path with psychometric testing and Ethiopian university department exploration.",
-    type: "website",
+  icons: {
+    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
 };
 
@@ -36,7 +40,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} antialiased bg-white text-gray-900`}>
+      <body
+        className={`${inter.variable} ${notoEthiopic.variable} antialiased bg-white text-gray-900`}
+        style={{ fontFamily: "var(--font-inter), var(--font-ethiopic), system-ui, sans-serif" }}
+      >
         {children}
         <Toaster />
       </body>
