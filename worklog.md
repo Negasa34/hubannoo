@@ -52,3 +52,28 @@ Stage Summary:
 - Database: db/custom.db (populated with 18 departments)
 - UTF-8 verified: All Ethiopian scripts (Amharic Ethiopic, Afaan Oromoo Latin) store and retrieve without distortion
 - Lint: Clean (0 errors)
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Create POST /api/calculate-result endpoint (RIASEC scoring + DB query + trilingual career advice)
+
+Work Log:
+- Created `src/app/api/calculate-result/route.ts` — Next.js App Router POST handler
+- Designed 10-score-to-RIASEC mapping: R(0,6), I(1,7), A(2,8), S(3,9), E(4), C(5) — interleaved to reduce sequential bias
+- Implemented score averaging (not summing) so 2-question categories are comparable to 1-question categories
+- Added Zod validation: exactly 10 scores, each 1-5, language enum "or"|"en"|"am" with "en" default
+- Wrote full trilingual career advice (advice + tip) for all 6 RIASEC categories in Afaan Oromoo, English, and Amharic
+- Department query: Prisma `findMany` by category, ordered by universityCount desc, take 3
+- Response shape: { topCategory, allCategoryScores[6], departments[3], careerAdvice { trait, advice, tip } }
+- Tested all 3 languages successfully — Amharic Ethiopic and Afaan Oromoo render perfectly
+- Tested validation error: 3 scores returns clear 400 with field-level details
+- Ran `bun run lint` — zero errors
+
+Stage Summary:
+- API route: `src/app/api/calculate-result/route.ts` (280 lines)
+- Input: `{ scores: number[10], language: "or"|"en"|"am" }`
+- Output: topCategory + 6 category scores + top 3 departments + trilingual career advice
+- Validation: Zod schema with descriptive error messages
+- All tests passed: EN, OR, AM responses + 400 error handling
+- Lint: Clean (0 errors)
