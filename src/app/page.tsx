@@ -1,0 +1,1016 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import {
+  Brain,
+  GraduationCap,
+  TrendingUp,
+  Globe,
+  Menu,
+  ChevronDown,
+  ArrowRight,
+  Facebook,
+  Twitter,
+  Linkedin,
+  Instagram,
+  Mail,
+  Phone,
+  MapPin,
+  Sparkles,
+  Users,
+  Award,
+  BookOpen,
+  Target,
+  Compass,
+  Star,
+} from "lucide-react";
+
+// ─── Language Context ────────────────────────────────────────────
+type Language = "or" | "en" | "am";
+
+interface TranslationStrings {
+  navHome: string;
+  navDepartments: string;
+  navAbout: string;
+  heroHeading: string;
+  heroSubtext: string;
+  heroCta: string;
+  heroSecondary: string;
+  featuresTitle: string;
+  featuresSubtitle: string;
+  feature1Title: string;
+  feature1Desc: string;
+  feature2Title: string;
+  feature2Desc: string;
+  feature3Title: string;
+  feature3Desc: string;
+  feature1Cta: string;
+  feature2Cta: string;
+  feature3Cta: string;
+  statsStudents: string;
+  statsDepartments: string;
+  statsUniversities: string;
+  statsSuccess: string;
+  howTitle: string;
+  howSubtitle: string;
+  step1Title: string;
+  step1Desc: string;
+  step2Title: string;
+  step2Desc: string;
+  step3Title: string;
+  step3Desc: string;
+  ctaTitle: string;
+  ctaDesc: string;
+  ctaButton: string;
+  footerDesc: string;
+  footerQuickLinks: string;
+  footerResources: string;
+  footerContact: string;
+  footerContactEmail: string;
+  footerContactPhone: string;
+  footerContactAddress: string;
+  footerRights: string;
+}
+
+const translations: Record<Language, TranslationStrings> = {
+  or: {
+    navHome: "Fuula",
+    navDepartments: "Qubeettii",
+    navAbout: "Waa'ee",
+    heroHeading: "Dandeettii Kee Adda Baasi,\nFuuldura Kee Karoorfadhu!",
+    heroSubtext:
+      "Fayyadama saiyyentistii waliin dandeettii keessanii argachuun, qubeettii barataachaa taateeffachuu dandeessan addunyaa irratti hordofi, fuuldura jaalatamoo keenya irratti akka bilchaattan gargaaruu keessan.",
+    heroCta: "Ajajaa Jalqabi",
+    heroSecondary: "Qubeettii Argachuu",
+    featuresTitle: "Galata Keenya Ilaali",
+    featuresSubtitle:
+      "Dandeettii qajeelfama keenya irraa fayyadamuun fuuldura keessanii cabsiisuu dandeessuu gaaffii tokko malee.",
+    feature1Title: "Ajajaa Saiyyentistii",
+    feature1Desc:
+      "Ajajaa saayiikoologii qajeelfamaa moochuun dandeettii, galii fi fakkii keessanii argadhu. Bu'aa sirriittii fi hiikoo kennuu.",
+    feature2Title: "Qubeettii Mana Mootummaa",
+    feature2Desc:
+      "Qubeettii barataachaa har'a tureessan haqaawwan addunyaa irratti ilaaluu. Pilaan barachaa sirriittii filuu.",
+    feature3Title: "Ibsa Laaqana",
+    feature3Desc:
+      "Laalammii kana baay'ee gaarii irratti haaqaachuuf qaamoota dorgommii wajjiin ilaaluu fi yaaddoo.",
+    feature1Cta: "Ajajaa Dhufu",
+    feature2Cta: "Qubeettii Ilaalu",
+    feature3Cta: "Laalammii Argachuu",
+    statsStudents: "Barataa",
+    statsDepartments: "Qubeettii",
+    statsUniversities: "Yunivarsiitii",
+    statsSuccess: "Milkaa'ina",
+    howTitle: "Itti hojjetti",
+    howSubtitle: "Gama sadii keessatti fuuldura keessanii jalqabuu",
+    step1Title: "Ajajaa Dhufu",
+    step1Desc: "Ajajaa saiyyentistii qajeelfamaa moochuun dandeettii fi galii keessanii argachuuf ajajaa jalqabaa.",
+    step2Title: "Bu'aa Argachu",
+    step2Desc: "Bu'aa ajajaati keessan ilaaluu fi qubeettii waliigalaa qajeelfamaan kabajuu.",
+    step3Title: "Fuuldura Jalqabuu",
+    step3Desc: "Faktaa waliigalaa qajeelfamaa irraa fayyadameen pilaan barachaa keessanii to'achuuf gargaara.",
+    ctaTitle: "Fuuldura Keessanii Kanneen Jalqabaa!",
+    ctaDesc:
+      "Ajajaa saayiikoologii waliin dandeettii keessanii argachuun yeroo ammaa jalqabaa. Barataa biyya keenyaa hedduu ni dandeessan fuuldura wajjiin.",
+    ctaButton: "Ajajaa Jalqabaa",
+    footerDesc: "Dandeettii-Hubannoon kan barattoota Itoophiyaaf dandeettii qajeelfamaa kennuu fi qubeettii barataachaa argachuuf dha.",
+    footerQuickLinks: "Lakkadda Ariifataa",
+    footerResources: "Qajeelfamoota",
+    footerContact: "Quunnamtii",
+    footerContactEmail: "info@dandeettii.com",
+    footerContactPhone: "+251 11 123 4567",
+    footerContactAddress: "Finfinnee, Oromiyaa, Itoophiyaa",
+    footerRights: "© 2025 Dandeettii-Hubannoo. Mirgaa hunda eegame.",
+  },
+  en: {
+    navHome: "Home",
+    navDepartments: "Departments",
+    navAbout: "About",
+    heroHeading: "Discover Your Potential,\nShape Your Future!",
+    heroSubtext:
+      "Find your strengths through psychometric testing, explore departments that match your talents, and build the successful future you deserve.",
+    heroCta: "Start Test",
+    heroSecondary: "Explore Departments",
+    featuresTitle: "What We Offer",
+    featuresSubtitle:
+      "Everything you need to shape your future — all in one place, completely free.",
+    feature1Title: "Psychometric Test",
+    feature1Desc:
+      "Take a comprehensive psychological assessment to uncover your aptitudes, interests, and personality traits. Get accurate, actionable results.",
+    feature2Title: "Ethiopian Department Explorer",
+    feature2Desc:
+      "Browse through every university department available in Ethiopian universities. Make informed decisions about your academic journey.",
+    feature3Title: "Career Path Insights",
+    feature3Desc:
+      "Explore career outcomes associated with each department. See real-world data on job prospects, salary ranges, and growth opportunities.",
+    feature1Cta: "Take Test",
+    feature2Cta: "Explore Now",
+    feature3Cta: "View Insights",
+    statsStudents: "Students",
+    statsDepartments: "Departments",
+    statsUniversities: "Universities",
+    statsSuccess: "Success Rate",
+    howTitle: "How It Works",
+    howSubtitle: "Three simple steps to start shaping your future",
+    step1Title: "Take the Test",
+    step1Desc:
+      "Complete our scientifically designed psychometric assessment to discover your aptitudes and interests.",
+    step2Title: "Get Your Results",
+    step2Desc: "Review your personalized results with matching departments and career paths tailored for you.",
+    step3Title: "Start Your Journey",
+    step3Desc:
+      "Use your personalized academic plan to confidently choose the right department and begin your studies.",
+    ctaTitle: "Ready to Shape Your Future?",
+    ctaDesc:
+      "Join thousands of Ethiopian students who have already discovered their ideal career path. Start your journey today.",
+    ctaButton: "Start Test Now",
+    footerDesc: "Dandeettii-Hubannoo helps Ethiopian students discover their potential through psychometric testing and department exploration.",
+    footerQuickLinks: "Quick Links",
+    footerResources: "Resources",
+    footerContact: "Contact Us",
+    footerContactEmail: "info@dandeettii.com",
+    footerContactPhone: "+251 11 123 4567",
+    footerContactAddress: "Addis Ababa, Oromia, Ethiopia",
+    footerRights: "© 2025 Dandeettii-Hubannoo. All rights reserved.",
+  },
+  am: {
+    navHome: "መነሻ",
+    navDepartments: "የመምሪያ ክፍሎች",
+    navAbout: "ስለ እኛ",
+    heroHeading: "እቅድዎን አግኝ፣\nየወደፊትዎን ይህሩ!",
+    heroSubtext:
+      "የሳይኮሜትሪክ ፈተና በመውሰድ ጠንክሮዎችዎን ይገንቡ፣ ከባህሎችዎ ጋር የሚዛመዱ መምሪያ ክፍሎችን ያስሱ እና ዘመናዊ የወደፊት ስኬት ያስተላልፉ።",
+    heroCta: "ፈተና ጀምር",
+    heroSecondary: "መምሪያ ክፍሎችን አስስ",
+    featuresTitle: "የእኛ አገልግሎት",
+    featuresSubtitle:
+      "የወደፊትዎን ለመገንባት ያስፈልግዎት ሁሉ — በአንድ ቦታ ውስጥ ሙሉ በሙሉ ነፃ።",
+    feature1Title: "የሳይኮሜትሪክ ፈተና",
+    feature1Desc:
+      "ሙሉ በሙሉ የሳይኮሎጂ ግምገማ በመውሰድ ብልህነትዎን፣ እርማቶችዎን እና የሰው ምግብ ባህሪዎችዎን ያግኙ። ትክክለኛ ውጤቶች ያገኙ።",
+    feature2Title: "የኢትዮጵያ መምሪያ አስስ",
+    feature2Desc:
+      "በኢትዮጵያ ዩኒቨርሲቲዎች ያሉ ሁሉንም መምሪያ ክፍሎች ያስሱ። ስለ አካደሚያዊ ጉዞዎ ትክክለኛ ውሳኔ ይውሰዱ።",
+    feature3Title: "የስራ መንገድ እይታ",
+    feature3Desc:
+      "ከእያንዳንዱ መምሪያ ክፍል ጋር የተያያዙ የስራ ውጤቶችን ያስሱ። በእውነተኛ ዓለም ላይ ስራ እድሎችን ያዩ።",
+    feature1Cta: "ፈተና ውሰድ",
+    feature2Cta: "አስስ",
+    feature3Cta: "እይታ ይመልከቱ",
+    statsStudents: "ተማሪዎች",
+    statsDepartments: "መምሪያ",
+    statsUniversities: "ዩኒቨርሲቲ",
+    statsSuccess: "ስኬት",
+    howTitle: "እንዴት ይሰራል",
+    howSubtitle: "የወደፊትዎን ለመገንባት ሶስት ቀላል እርምጃዎች",
+    step1Title: "ፈተናውን ውሰድ",
+    step1Desc:
+      "ብልህነትዎን እና እርማቶችዎን ለማግኘት የሳይንሳዊ በተዘጋጀ ሳይኮሜትሪክ ግምገማ ይጨርሱ።",
+    step2Title: "ውጤቶችዎን ያግኙ",
+    step2Desc:
+      "ከእርስዎ ጋር የሚዛመዱ መምሪያ ክፍሎች እና ስራ መንገዶች ያለዎትን የግል ውጤቶች ይገምግሙ።",
+    step3Title: "ጉዞዎን ጀምር",
+    step3Desc:
+      "ስለ ትክክለኛው መምሪያ ክፍል በእርግጠኝነት ለመምረጥ የግል የአካደሚያ ዕቅድዎን ይጠቀሙ።",
+    ctaTitle: "የወደፊትዎን ለመገንባት ዝግጁ ኖት?",
+    ctaDesc:
+      "የራሳቸውን ትክክለኛ የስራ መንገድ ባገኙ ብዙ ኢትዮጵያዊ ተማሪዎች ይቀላቀሉ። ዛሬ ጉዞዎን ይጀምሩ።",
+    ctaButton: "ፈተና አሁን ጀምር",
+    footerDesc: "ዳንዲቲ-ሁባኑ የኢትዮጵያ ተማሪዎች በሳይኮሜትሪክ ፈተና እና መምሪያ አስስ ብልህነታቸውን እንዲገነቡ ይረዳል።",
+    footerQuickLinks: "ፈጣን ማገናኛዎች",
+    footerResources: "ሀብቶች",
+    footerContact: "ያግኙን",
+    footerContactEmail: "info@dandeettii.com",
+    footerContactPhone: "+251 11 123 4567",
+    footerContactAddress: "አዲስ አበባ፣ ኦሮሚያ፣ ኢትዮጵያ",
+    footerRights: "© 2025 ዳንዲቲ-ሁባኑ. መብቱ ሁሉ ተጠብቋል.",
+  },
+};
+
+const languageLabels: Record<Language, string> = {
+  or: "Afaan Oromoo",
+  en: "English",
+  am: "አማርኛ",
+};
+
+// ─── Animation Variants ──────────────────────────────────────────
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
+  }),
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.15 },
+  },
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
+};
+
+// ─── Main Page Component ─────────────────────────────────────────
+export default function Home() {
+  const [lang, setLang] = useState<Language>("en");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const t = translations[lang];
+
+  const navLinks = [
+    { label: t.navHome, href: "#" },
+    { label: t.navDepartments, href: "#features" },
+    { label: t.navAbout, href: "#how-it-works" },
+  ];
+
+  const features = [
+    {
+      icon: Brain,
+      title: t.feature1Title,
+      description: t.feature1Desc,
+      cta: t.feature1Cta,
+      gradient: "from-blue-500 to-indigo-600",
+      bgGradient: "from-blue-50 to-indigo-50",
+    },
+    {
+      icon: GraduationCap,
+      title: t.feature2Title,
+      description: t.feature2Desc,
+      cta: t.feature2Cta,
+      gradient: "from-emerald-500 to-teal-600",
+      bgGradient: "from-emerald-50 to-teal-50",
+    },
+    {
+      icon: TrendingUp,
+      title: t.feature3Title,
+      description: t.feature3Desc,
+      cta: t.feature3Cta,
+      gradient: "from-amber-500 to-orange-600",
+      bgGradient: "from-amber-50 to-orange-50",
+    },
+  ];
+
+  const stats = [
+    { value: "10,000+", label: t.statsStudents, icon: Users },
+    { value: "200+", label: t.statsDepartments, icon: BookOpen },
+    { value: "50+", label: t.statsUniversities, icon: Award },
+    { value: "95%", label: t.statsSuccess, icon: Star },
+  ];
+
+  const steps = [
+    {
+      icon: Target,
+      title: t.step1Title,
+      description: t.step1Desc,
+      step: "01",
+    },
+    {
+      icon: Compass,
+      title: t.step2Title,
+      description: t.step2Desc,
+      step: "02",
+    },
+    {
+      icon: Sparkles,
+      title: t.step3Title,
+      description: t.step3Desc,
+      step: "03",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col font-[var(--font-inter)]">
+      {/* ═══════ HEADER / NAVBAR ═══════ */}
+      <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            {/* Logo */}
+            <a href="#" className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A73E8] text-white shadow-md shadow-[#1A73E8]/20">
+                <GraduationCap className="size-5" />
+              </div>
+              <span className="text-lg font-bold tracking-tight text-gray-900">
+                Dandeettii<span className="text-[#1A73E8]">-Hubannoo</span>
+              </span>
+            </a>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg transition-colors hover:text-[#1A73E8] hover:bg-[#1A73E8]/5"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* Right side: Language Switcher + Mobile Menu */}
+            <div className="flex items-center gap-2">
+              {/* Language Switcher */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 text-gray-600 hover:text-[#1A73E8] hover:bg-[#1A73E8]/5"
+                  >
+                    <Globe className="size-4" />
+                    <span className="hidden sm:inline text-sm font-medium uppercase">
+                      {lang}
+                    </span>
+                    <ChevronDown className="size-3.5 opacity-50" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem
+                    onClick={() => setLang("or")}
+                    className={lang === "or" ? "bg-[#1A73E8]/5 text-[#1A73E8] font-medium" : ""}
+                  >
+                    <span className="font-mono text-xs w-6">OR</span>
+                    <span>{languageLabels.or}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setLang("en")}
+                    className={lang === "en" ? "bg-[#1A73E8]/5 text-[#1A73E8] font-medium" : ""}
+                  >
+                    <span className="font-mono text-xs w-6">EN</span>
+                    <span>{languageLabels.en}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setLang("am")}
+                    className={lang === "am" ? "bg-[#1A73E8]/5 text-[#1A73E8] font-medium" : ""}
+                  >
+                    <span className="font-mono text-xs w-6">AM</span>
+                    <span>{languageLabels.am}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Mobile Menu */}
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="md:hidden text-gray-600"
+                  >
+                    <Menu className="size-5" />
+                    <span className="sr-only">Toggle menu</span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-72">
+                  <SheetHeader>
+                    <SheetTitle className="flex items-center gap-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1A73E8] text-white">
+                        <GraduationCap className="size-4" />
+                      </div>
+                      <span className="text-base font-bold">
+                        Dandeettii<span className="text-[#1A73E8]">-Hubannoo</span>
+                      </span>
+                    </SheetTitle>
+                  </SheetHeader>
+                  <nav className="flex flex-col gap-1 px-4">
+                    {navLinks.map((link) => (
+                      <SheetClose asChild key={link.href}>
+                        <a
+                          href={link.href}
+                          className="flex items-center rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#1A73E8]/5 hover:text-[#1A73E8]"
+                        >
+                          {link.label}
+                        </a>
+                      </SheetClose>
+                    ))}
+                    <div className="my-2 h-px bg-gray-100" />
+                    <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Language
+                    </p>
+                    {(["or", "en", "am"] as Language[]).map((l) => (
+                      <button
+                        key={l}
+                        onClick={() => {
+                          setLang(l);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                          lang === l
+                            ? "bg-[#1A73E8]/5 text-[#1A73E8] font-medium"
+                            : "text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-mono text-xs w-5">{l.toUpperCase()}</span>
+                        <span>{languageLabels[l]}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ═══════ MAIN CONTENT ═══════ */}
+      <main className="flex-1">
+        {/* ─── HERO SECTION ─── */}
+        <section className="relative overflow-hidden">
+          {/* Background decorations */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1A73E8]/[0.03] via-white to-[#1A73E8]/[0.06]" />
+          <div className="absolute top-20 left-10 h-72 w-72 rounded-full bg-[#1A73E8]/[0.07] blur-3xl" />
+          <div className="absolute bottom-10 right-10 h-96 w-96 rounded-full bg-[#1A73E8]/[0.05] blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-[#1A73E8]/[0.03] blur-3xl" />
+
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              {/* Left: Text Content */}
+              <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={staggerContainer}
+                className="text-center lg:text-left"
+              >
+                <motion.div variants={fadeInUp} custom={0}>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#1A73E8]/10 px-4 py-1.5 text-sm font-semibold text-[#1A73E8] mb-6">
+                    <Sparkles className="size-4" />
+                    {lang === "or"
+                      ? "Dandeettii Qajeelfamaa"
+                      : lang === "am"
+                        ? "የሳይኮሜትሪክ ፈተና"
+                        : "Psychometric Testing"}
+                  </span>
+                </motion.div>
+
+                <motion.h1
+                  variants={fadeInUp}
+                  custom={1}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-gray-900"
+                >
+                  {t.heroHeading.split("\n").map((line, i) => (
+                    <span key={i}>
+                      {i === 1 ? (
+                        <span className="text-[#1A73E8]">{line}</span>
+                      ) : (
+                        line
+                      )}
+                      {i === 0 && <br />}
+                    </span>
+                  ))}
+                </motion.h1>
+
+                <motion.p
+                  variants={fadeInUp}
+                  custom={2}
+                  className="mt-6 text-lg sm:text-xl text-gray-500 leading-relaxed max-w-xl mx-auto lg:mx-0"
+                >
+                  {t.heroSubtext}
+                </motion.p>
+
+                <motion.div
+                  variants={fadeInUp}
+                  custom={3}
+                  className="mt-8 flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start"
+                >
+                  <Button
+                    size="lg"
+                    className="bg-[#1A73E8] hover:bg-[#1557B0] text-white shadow-lg shadow-[#1A73E8]/25 hover:shadow-xl hover:shadow-[#1A73E8]/30 h-12 px-8 text-base font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5"
+                  >
+                    <ArrowRight className="size-4 mr-1" />
+                    {t.heroCta}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="h-12 px-8 text-base font-medium rounded-xl border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-300"
+                  >
+                    <BookOpen className="size-4 mr-2" />
+                    {t.heroSecondary}
+                  </Button>
+                </motion.div>
+
+                {/* Trust Indicators */}
+                <motion.div
+                  variants={fadeInUp}
+                  custom={4}
+                  className="mt-10 flex items-center gap-6 justify-center lg:justify-start"
+                >
+                  <div className="flex -space-x-2">
+                    {[
+                      "bg-gradient-to-br from-blue-400 to-blue-600",
+                      "bg-gradient-to-br from-emerald-400 to-emerald-600",
+                      "bg-gradient-to-br from-amber-400 to-amber-600",
+                      "bg-gradient-to-br from-rose-400 to-rose-600",
+                    ].map((color, i) => (
+                      <div
+                        key={i}
+                        className={`h-8 w-8 rounded-full ${color} border-2 border-white flex items-center justify-center text-[10px] font-bold text-white`}
+                      >
+                        {["A", "B", "M", "T"][i]}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    <span className="font-semibold text-gray-900">2,500+</span>{" "}
+                    {lang === "or"
+                      ? "barattoonni jerreefaman"
+                      : lang === "am"
+                        ? "ተማሪዎች ደስተኛ ናቸው"
+                        : "students trust us"}
+                  </div>
+                </motion.div>
+              </motion.div>
+
+              {/* Right: Hero Illustration */}
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="relative hidden lg:block"
+              >
+                <div className="relative">
+                  {/* Decorative background shape */}
+                  <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-[#1A73E8]/10 to-[#1A73E8]/5 rotate-3" />
+                  <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-[#1A73E8]/15 border border-white/50">
+                    <img
+                      src="/hero-illustration.png"
+                      alt="Students celebrating academic success"
+                      className="w-full h-auto object-cover"
+                    />
+                    {/* Overlay gradient for seamless blending */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent" />
+                  </div>
+                  {/* Floating badges */}
+                  <motion.div
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-lg p-3 flex items-center gap-2.5 border border-gray-100"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100">
+                      <TrendingUp className="size-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-900">95% Success</p>
+                      <p className="text-[10px] text-gray-400">Rate</p>
+                    </div>
+                  </motion.div>
+                  <motion.div
+                    animate={{ y: [0, 8, 0] }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -top-4 -right-4 bg-white rounded-xl shadow-lg p-3 flex items-center gap-2.5 border border-gray-100"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
+                      <Brain className="size-5 text-[#1A73E8]" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-900">
+                        {lang === "or"
+                          ? "Qajeelfamaa"
+                          : lang === "am"
+                            ? "ሳይኮሜትሪክ"
+                            : "Psychometric"}
+                      </p>
+                      <p className="text-[10px] text-gray-400">
+                        {lang === "or" ? "Ajajaa" : lang === "am" ? "ፈተና" : "Test"}
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── STATS BAR ─── */}
+        <section className="border-y border-gray-100 bg-gray-50/50">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+              className="grid grid-cols-2 md:grid-cols-4 gap-8"
+            >
+              {stats.map((stat, i) => (
+                <motion.div
+                  key={i}
+                  variants={scaleIn}
+                  className="flex flex-col items-center text-center"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1A73E8]/10 mb-3">
+                    <stat.icon className="size-5 text-[#1A73E8]" />
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stat.value}</p>
+                  <p className="text-sm text-gray-500 mt-0.5">{stat.label}</p>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ─── FEATURES SECTION ─── */}
+        <section id="features" className="py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+              className="text-center mb-14"
+            >
+              <motion.span
+                variants={fadeInUp}
+                custom={0}
+                className="inline-flex items-center gap-2 rounded-full bg-[#1A73E8]/10 px-4 py-1.5 text-sm font-semibold text-[#1A73E8] mb-4"
+              >
+                <Sparkles className="size-4" />
+                {lang === "or"
+                  ? "Galata Keenya"
+                  : lang === "am"
+                    ? "አገልግሎቶቻችን"
+                    : "Our Services"}
+              </motion.span>
+              <motion.h2
+                variants={fadeInUp}
+                custom={1}
+                className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900"
+              >
+                {t.featuresTitle}
+              </motion.h2>
+              <motion.p
+                variants={fadeInUp}
+                custom={2}
+                className="mt-4 text-lg text-gray-500 max-w-2xl mx-auto"
+              >
+                {t.featuresSubtitle}
+              </motion.p>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+              className="grid md:grid-cols-3 gap-6 lg:gap-8"
+            >
+              {features.map((feature, i) => (
+                <motion.div key={i} variants={fadeInUp} custom={i}>
+                  <Card className="group relative overflow-hidden border-gray-100 bg-white hover:border-[#1A73E8]/20 transition-all duration-300 hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 h-full py-0 gap-0">
+                    {/* Gradient top bar */}
+                    <div
+                      className={`h-1.5 w-full bg-gradient-to-r ${feature.gradient}`}
+                    />
+                    <CardHeader className="pb-2 pt-6">
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${feature.gradient} mb-3 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                      >
+                        <feature.icon className="size-6 text-white" />
+                      </div>
+                      <CardTitle className="text-xl text-gray-900">{feature.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pb-6 pt-0">
+                      <CardDescription className="text-sm leading-relaxed text-gray-500 mb-5">
+                        {feature.description}
+                      </CardDescription>
+                      <button className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A73E8] group-hover:gap-2.5 transition-all duration-300">
+                        {feature.cta}
+                        <ArrowRight className="size-4" />
+                      </button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ─── HOW IT WORKS ─── */}
+        <section id="how-it-works" className="py-20 sm:py-28 bg-gray-50/80">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+              className="text-center mb-14"
+            >
+              <motion.span
+                variants={fadeInUp}
+                custom={0}
+                className="inline-flex items-center gap-2 rounded-full bg-[#1A73E8]/10 px-4 py-1.5 text-sm font-semibold text-[#1A73E8] mb-4"
+              >
+                <Compass className="size-4" />
+                {lang === "or"
+                  ? "Itti Hojjetti"
+                  : lang === "am"
+                    ? "እንዴት ይሰራል"
+                    : "How It Works"}
+              </motion.span>
+              <motion.h2
+                variants={fadeInUp}
+                custom={1}
+                className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900"
+              >
+                {t.howTitle}
+              </motion.h2>
+              <motion.p
+                variants={fadeInUp}
+                custom={2}
+                className="mt-4 text-lg text-gray-500 max-w-2xl mx-auto"
+              >
+                {t.howSubtitle}
+              </motion.p>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+              className="grid md:grid-cols-3 gap-8 relative"
+            >
+              {/* Connection lines (desktop only) */}
+              <div className="hidden md:block absolute top-16 left-[calc(16.67%+24px)] right-[calc(16.67%+24px)] h-0.5 bg-gradient-to-r from-[#1A73E8]/20 via-[#1A73E8]/30 to-[#1A73E8]/20" />
+
+              {steps.map((step, i) => (
+                <motion.div key={i} variants={fadeInUp} custom={i} className="relative">
+                  <div className="flex flex-col items-center text-center">
+                    {/* Step number circle */}
+                    <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-white border-2 border-[#1A73E8] shadow-lg shadow-[#1A73E8]/10 mb-5">
+                      <step.icon className="size-7 text-[#1A73E8]" />
+                      <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#1A73E8] text-[10px] font-bold text-white">
+                        {step.step}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">{step.title}</h3>
+                    <p className="text-sm text-gray-500 leading-relaxed max-w-xs">{step.description}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ─── CTA SECTION ─── */}
+        <section className="py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6 }}
+              className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1A73E8] via-[#1A73E8] to-[#1557B0] px-6 sm:px-12 py-14 sm:py-20 text-center"
+            >
+              {/* Decorative elements */}
+              <div className="absolute top-0 left-0 h-64 w-64 rounded-full bg-white/5 -translate-x-1/2 -translate-y-1/2" />
+              <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-white/5 translate-x-1/3 translate-y-1/3" />
+              <div className="absolute top-1/2 left-1/4 h-40 w-40 rounded-full bg-white/[0.03]" />
+
+              <div className="relative z-10 max-w-2xl mx-auto">
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+                  {t.ctaTitle}
+                </h2>
+                <p className="mt-5 text-lg text-blue-100 leading-relaxed">{t.ctaDesc}</p>
+                <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <Button
+                    size="lg"
+                    className="bg-white text-[#1A73E8] hover:bg-gray-50 shadow-xl shadow-black/10 h-12 px-10 text-base font-bold rounded-xl transition-all duration-300 hover:-translate-y-0.5"
+                  >
+                    <Sparkles className="size-4 mr-2" />
+                    {t.ctaButton}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+
+      {/* ═══════ FOOTER ═══════ */}
+      <footer className="border-t border-gray-100 bg-gray-50/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+            {/* Brand */}
+            <div className="sm:col-span-2 lg:col-span-1">
+              <a href="#" className="flex items-center gap-2.5 mb-4">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A73E8] text-white shadow-md shadow-[#1A73E8]/20">
+                  <GraduationCap className="size-5" />
+                </div>
+                <span className="text-lg font-bold tracking-tight text-gray-900">
+                  Dandeettii<span className="text-[#1A73E8]">-Hubannoo</span>
+                </span>
+              </a>
+              <p className="text-sm text-gray-500 leading-relaxed max-w-xs">{t.footerDesc}</p>
+              {/* Social Links */}
+              <div className="flex items-center gap-3 mt-5">
+                {[
+                  { icon: Facebook, label: "Facebook" },
+                  { icon: Twitter, label: "Twitter" },
+                  { icon: Linkedin, label: "LinkedIn" },
+                  { icon: Instagram, label: "Instagram" },
+                ].map((social) => (
+                  <a
+                    key={social.label}
+                    href="#"
+                    aria-label={social.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition-all duration-200 hover:border-[#1A73E8]/20 hover:bg-[#1A73E8]/5 hover:text-[#1A73E8]"
+                  >
+                    <social.icon className="size-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h4 className="text-sm font-semibold text-gray-900 mb-4">{t.footerQuickLinks}</h4>
+              <ul className="space-y-3">
+                {[
+                  t.navHome,
+                  t.navDepartments,
+                  t.navAbout,
+                  t.feature1Title,
+                  t.feature3Title,
+                ].map((link) => (
+                  <li key={link}>
+                    <a
+                      href="#"
+                      className="text-sm text-gray-500 hover:text-[#1A73E8] transition-colors"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Resources */}
+            <div>
+              <h4 className="text-sm font-semibold text-gray-900 mb-4">{t.footerResources}</h4>
+              <ul className="space-y-3">
+                {[
+                  lang === "or"
+                    ? "Faallaa FAQ"
+                    : lang === "am"
+                      ? "ተደጋጋሚ ጥያቄዎች"
+                      : "FAQ",
+                  lang === "or"
+                    ? "Blog Keenya"
+                    : lang === "am"
+                      ? "ብሎግ"
+                      : "Our Blog",
+                  lang === "or"
+                    ? "Safartuu"
+                    : lang === "am"
+                      ? "መመሪያ"
+                      : "User Guide",
+                  lang === "or"
+                    ? "Gaaffii Qajeelfamaa"
+                    : lang === "am"
+                      ? "የጥናት ጥያቄ"
+                      : "Sample Questions",
+                  lang === "or"
+                    ? "Gargaarsa"
+                    : lang === "am"
+                      ? "ድጋፍ"
+                      : "Support",
+                ].map((link) => (
+                  <li key={link}>
+                    <a
+                      href="#"
+                      className="text-sm text-gray-500 hover:text-[#1A73E8] transition-colors"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <h4 className="text-sm font-semibold text-gray-900 mb-4">{t.footerContact}</h4>
+              <ul className="space-y-3">
+                <li className="flex items-start gap-2.5">
+                  <Mail className="size-4 text-gray-400 mt-0.5 shrink-0" />
+                  <a
+                    href="mailto:info@dandeettii.com"
+                    className="text-sm text-gray-500 hover:text-[#1A73E8] transition-colors"
+                  >
+                    {t.footerContactEmail}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Phone className="size-4 text-gray-400 mt-0.5 shrink-0" />
+                  <a
+                    href="tel:+251111234567"
+                    className="text-sm text-gray-500 hover:text-[#1A73E8] transition-colors"
+                  >
+                    {t.footerContactPhone}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="size-4 text-gray-400 mt-0.5 shrink-0" />
+                  <span className="text-sm text-gray-500">{t.footerContactAddress}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-12 pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-gray-400">{t.footerRights}</p>
+            <div className="flex items-center gap-6">
+              <a
+                href="#"
+                className="text-sm text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                {lang === "or"
+                  ? "Polisii dhuunfaa"
+                  : lang === "am"
+                    ? "የግላዊነት ፖሊሲ"
+                    : "Privacy Policy"}
+              </a>
+              <a
+                href="#"
+                className="text-sm text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                {lang === "or"
+                  ? "Wiirtuu Qajeelfamaa"
+                  : lang === "am"
+                    ? "የአገልግሎት ውል"
+                    : "Terms of Service"}
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
