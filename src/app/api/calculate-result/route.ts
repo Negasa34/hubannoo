@@ -36,7 +36,7 @@ interface DepartmentResult {
   name: string;
   description: string;
   careerPaths: string[];
-  growthRate: string;
+  growth: string;
   salaryRange: string;
   universityCount: number;
 }
@@ -271,20 +271,29 @@ export async function POST(request: NextRequest) {
       orderBy: { universityCount: "desc" }, // most widely offered first
     });
 
-    // 5. Map departments to a language-agnostic response shape
-    const departmentResults: DepartmentResult[] = departments.map((dept) => ({
-      id: dept.id,
-      name: lang === "or" ? dept.nameOr
-          : lang === "am" ? dept.nameAm
-          : dept.nameEn,
-      description: lang === "or" ? dept.descriptionOr
-                 : lang === "am" ? dept.descriptionAm
-                 : dept.descriptionEn,
-      careerPaths: JSON.parse(dept.careerPaths || "[]"),
-      growthRate: dept.growthRate,
-      salaryRange: dept.salaryRange,
-      universityCount: dept.universityCount,
-    }));
+    // 5. Map departments to a language-aware response shape
+    const departmentResults: DepartmentResult[] = departments.map((dept) => {
+      // Select career paths in the user's preferred language
+      const careersJson = lang === "or"
+        ? dept.careersOr
+        : lang === "am"
+          ? dept.careersAm
+          : dept.careerPaths;
+
+      return {
+        id: dept.id,
+        name: lang === "or" ? dept.nameOr
+            : lang === "am" ? dept.nameAm
+            : dept.nameEn,
+        description: lang === "or" ? dept.descriptionOr
+                   : lang === "am" ? dept.descriptionAm
+                   : dept.descriptionEn,
+        careerPaths: JSON.parse(careersJson || "[]"),
+        growth: dept.growth,
+        salaryRange: dept.salaryRange,
+        universityCount: dept.universityCount,
+      };
+    });
 
     // 6. Get career advice for the top trait in the user's language
     const advice = CAREER_ADVICE[topCategory.code][lang];

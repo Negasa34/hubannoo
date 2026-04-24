@@ -36,8 +36,9 @@ model User {
 // ─── DEPARTMENT TABLE ────────────────────────────────────────────
 // Ethiopian university departments mapped to RIASEC categories.
 // All name/description columns are UTF-8 for multilingual support.
-// careerPaths is stored as a JSON string array since SQLite has no
+// Career path arrays stored as JSON strings since SQLite has no
 // native array type: '["Doctor","Researcher","Surgeon"]'
+// Growth values: "High" | "Medium" | "Stable"
 
 model Department {
   id             String   @id @default(cuid())
@@ -48,8 +49,10 @@ model Department {
   descriptionOr  String   @default("") // Description in Afaan Oromoo
   descriptionEn  String   @default("") // Description in English
   descriptionAm  String   @default("") // Description in Amharic
-  careerPaths    String   @default("[]") // JSON array of career path strings
-  growthRate     String   @default("+0%") // e.g. "+22%"
+  careerPaths    String   @default("[]") // JSON array of English career names
+  careersOr      String   @default("[]") // JSON array of Afaan Oromoo career names
+  careersAm      String   @default("[]") // JSON array of Amharic career names
+  growth         String   @default("Stable") // "High" | "Medium" | "Stable"
   salaryRange    String   @default("")  // e.g. "ETB 15,000 - 45,000/mo"
   universityCount Int     @default(0)  // Number of universities offering
   createdAt      DateTime @default(now())
