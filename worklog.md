@@ -77,3 +77,36 @@ Stage Summary:
 - Validation: Zod schema with descriptive error messages
 - All tests passed: EN, OR, AM responses + 400 error handling
 - Lint: Clean (0 errors)
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Modernize frontend — Glassmorphism, Framer Motion, Chart.js Radar, jsPDF
+
+Work Log:
+- Installed packages: chart.js@4.5.1, react-chartjs-2@5.3.1, jspdf@4.2.1
+- Created `src/components/TraitRadarChart.tsx` — 6-axis radar chart with:
+  - Chart.js Radar type with filled area, animated 1200ms easeOutQuart
+  - Color-coded data points per RIASEC trait
+  - Trilingual axis labels (Oromo/English/Amharic)
+  - Custom tooltip with percentage display
+- Created `src/lib/generate-pdf.ts` — jsPDF report generator with:
+  - Blue header bar with logo and date
+  - Top trait highlight with orange accent
+  - RIASEC trait scores table with mini bar visualization
+  - Recommended departments with salary + growth data
+  - ASCII-safe text handling (Ethiopic script falls back to online link)
+- Updated `src/app/page.tsx` with 4 features:
+  1. **Glassmorphism**: Applied `glassCard` class (bg-white/70, backdrop-blur-xl, border-white/60) to quiz card, trait scores card, radar chart card, department cards, and landing feature cards
+  2. **Framer Motion fade-in**: Added `quizCardFadeIn` animation variant (opacity + y + scale) wrapping the quiz card with AnimatePresence for smooth transitions
+  3. **Chart.js Radar Chart**: Inserted between trait score bars and recommended departments on Results page, wrapped in glassmorphism card with fade-in animation
+  4. **Download PDF button**: Added blue CTA button in Results actions section, trilingual label (PDF Ergaa / PDF አውርድ / Download PDF), calls generateResultsPDF with scores + trait + depts + language
+- Added `Download` icon import from lucide-react
+- Ran `bun run lint` — zero errors
+- Dev server: Compiled successfully, GET / 200
+
+Stage Summary:
+- New files: `src/components/TraitRadarChart.tsx`, `src/lib/generate-pdf.ts`
+- Modified: `src/app/page.tsx` (imports, animations, glassmorphism classes, radar chart section, PDF button)
+- Glassmorphism applied to: quiz card, trait scores card, radar chart card, department cards, feature cards
+- Lint: Clean (0 errors)

@@ -5,8 +5,10 @@
 // Views: Landing → Quiz → Results (client-side state managed)
 // ═══════════════════════════════════════════════════════════════════
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import TraitRadarChart from "@/components/TraitRadarChart";
+import { generateResultsPDF } from "@/lib/generate-pdf";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
@@ -72,6 +74,7 @@ import {
   HomeIcon,
   CheckCircle2,
   PartyPopper,
+  Download,
 } from "lucide-react";
 
 // ═══════════════════════════════════════════════════════════════════
@@ -386,6 +389,29 @@ const cardStagger = {
     transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
   }),
 };
+
+// ─── Quiz Card Fade-In Animation ─────────────────────────────────
+const quizCardFadeIn = {
+  hidden: { opacity: 0, y: 24, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    scale: 0.97,
+    transition: { duration: 0.25, ease: "easeIn" },
+  },
+};
+
+// ─── Glassmorphism base classes ────────────────────────────────────
+const glassCard =
+  "bg-white/70 backdrop-blur-xl border border-white/60 shadow-lg shadow-black/[0.04]";
+const glassCardHover =
+  "hover:bg-white/80 hover:shadow-xl hover:shadow-black/[0.06] hover:-translate-y-1";
 
 // ═══════════════════════════════════════════════════════════════════
 // MAIN PAGE COMPONENT
@@ -889,7 +915,7 @@ export default function Home() {
                   >
                     {features.map((feature, i) => (
                       <motion.div key={i} variants={fadeInUp} custom={i}>
-                        <Card className="group relative overflow-hidden border-gray-100 bg-white hover:border-[#1A73E8]/20 transition-all duration-300 hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 h-full py-0 gap-0">
+                        <Card className={`group relative overflow-hidden ${glassCard} ${glassCardHover} h-full py-0 gap-0`}>
                           <div className={`h-1.5 w-full bg-gradient-to-r ${feature.gradient}`} />
                           <CardHeader className="pb-2 pt-6">
                             <div
@@ -1031,8 +1057,15 @@ export default function Home() {
               className="py-8 sm:py-12"
             >
               <div className="mx-auto max-w-2xl px-4 sm:px-6" ref={quizCardRef}>
-                {/* Quiz Card */}
-                <Card className="rounded-2xl shadow-lg border-gray-100 py-0 gap-0 overflow-hidden">
+                {/* Quiz Card — Glassmorphism */}
+                <motion.div
+                  key="quiz-card"
+                  variants={quizCardFadeIn}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                >
+                <Card className={`rounded-2xl ${glassCard} py-0 gap-0 overflow-hidden transition-all duration-300`}>
                   {/* ─── Progress Bar ─── */}
                   <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-0">
                     <div className="flex items-center justify-between mb-2">
@@ -1130,6 +1163,7 @@ export default function Home() {
                     </div>
                   </CardContent>
                 </Card>
+                </motion.div>
 
                 {/* Answered count */}
                 <p className="text-center text-sm text-gray-400 mt-4">
@@ -1207,7 +1241,7 @@ export default function Home() {
                   className="mb-10"
                 >
                   <h2 className="text-xl font-bold text-gray-900 mb-6">{qt.traitScores}</h2>
-                  <Card className="rounded-2xl shadow-lg border-gray-100 py-0 gap-0">
+                  <Card className={`rounded-2xl ${glassCard} py-0 gap-0 transition-all duration-300`}>
                     <CardContent className="p-6 sm:p-8 space-y-5">
                       {scores.map((s, i) => {
                         const isTop = i < 2;
@@ -1258,6 +1292,23 @@ export default function Home() {
                   </Card>
                 </motion.div>
 
+                {/* ─── Section 2.5: Radar Chart ─── */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.6 }}
+                  className="mb-10"
+                >
+                  <Card className={`rounded-2xl ${glassCard} py-0 gap-0 transition-all duration-300`}>
+                    <CardHeader className="pb-0 pt-6 px-6 sm:px-8">
+                      <CardTitle className="text-lg text-gray-900">{qt.careerPath}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pb-6 pt-4 px-4 sm:px-6">
+                      <TraitRadarChart scores={scores} language={lang} />
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
                 {/* ─── Section 3: Recommended Departments ─── */}
                 <motion.div
                   initial="hidden"
@@ -1269,7 +1320,7 @@ export default function Home() {
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {recommendedDepts.map((dept, i) => (
                       <motion.div key={dept.name.en} variants={cardStagger} custom={i}>
-                        <Card className="group relative overflow-hidden border-gray-100 bg-white hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-300 h-full py-0 gap-0">
+                        <Card className={`group relative overflow-hidden ${glassCard} ${glassCardHover} h-full py-0 gap-0`}>
                           {/* Colored top border matching trait */}
                           {(() => {
                             // Find the trait color for this department
@@ -1361,6 +1412,27 @@ export default function Home() {
                     <HomeIcon className="size-4 mr-2" />
                     {qt.backHome}
                   </Button>
+                  {topTrait && (
+                    <Button
+                      size="lg"
+                      onClick={() =>
+                        generateResultsPDF({
+                          scores,
+                          topTrait,
+                          language: lang,
+                          recommendedDepts,
+                        })
+                      }
+                      className="h-12 px-8 text-base font-semibold rounded-xl bg-[#1A73E8] hover:bg-[#1557B0] text-white shadow-lg shadow-[#1A73E8]/25 hover:shadow-xl hover:shadow-[#1A73E8]/30 transition-all duration-200"
+                    >
+                      <Download className="size-4 mr-2" />
+                      {lang === "or"
+                        ? "PDF Ergaa"
+                        : lang === "am"
+                          ? "PDF አውርድ"
+                          : "Download PDF"}
+                    </Button>
+                  )}
                 </motion.div>
               </div>
             </motion.div>
